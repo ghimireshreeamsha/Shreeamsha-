@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Surprise 💌</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #ffd1dc 0%, #ffb6c1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Envelope Animation */
+        .envelope-container {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-container:hover {
+            transform: scale(1.05);
+        }
+
+        .envelope {
+            width: 700px;
+            height: 450px;
+            background: #f4e4d7;
+            position: relative;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .flap {
+            width: 0;
+            height: 0;
+            border-left: 350px solid transparent;
+            border-right: 350px solid transparent;
+            border-top: 280px solid #e8d4c1;
+            position: absolute;
+            top: -280px;
+            left: 0;
+            transform-origin: top center;
+            transition: transform 0.8s ease;
+            z-index: 3;
+        }
+
+        .envelope-container.opening .flap {
+            transform: rotateX(180deg);
+        }
+
+        .letter {
+            width: 660px;
+            height: 600px;
+            background: white;
+            position: absolute;
+            top: 50px;
+            left: 20px;
+            padding: 50px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.8s ease 0.8s;
+        }
+
+        .envelope-container.opening .letter {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .letter-content {
+            opacity: 0;
+            transition: opacity 0.5s ease 1.2s;
+            text-align: center;
+            pointer-events: auto;
+        }
+
+        .envelope-container.opening .letter-content {
+            opacity: 1;
+        }
+
+        .letter h1 {
+            font-size: 3.5em;
+            color: #ff1493;
+            margin-bottom: 40px;
+            line-height: 1.3;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 40px;
+            margin-top: 30px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            min-width: 150px;
+        }
+
+        .btn-yes {
+            background: #ff1493;
+            color: white;
+        }
+
+        .btn-yes:hover {
+            background: #ff69b4;
+            transform: scale(1.05);
+        }
+
+        .btn-no {
+            background: #ddd;
+            color: #333;
+            transition: all 0.5s ease;
+        }
+
+        .btn-no:hover {
+            background: #ccc;
+        }
+
+        /* Growing No Button - incremental sizes */
+        .btn-no.size-1 {
+            font-size: 1.6em;
+            padding: 22px 65px;
+        }
+
+        .btn-no.size-2 {
+            font-size: 1.8em;
+            padding: 25px 70px;
+        }
+
+        .btn-no.size-3 {
+            font-size: 2em;
+            padding: 28px 75px;
+        }
+
+        .btn-no.size-4 {
+            font-size: 2.3em;
+            padding: 32px 82px;
+        }
+
+        .btn-no.size-5 {
+            font-size: 2.7em;
+            padding: 37px 90px;
+        }
+
+        .btn-no.size-6 {
+            font-size: 3.2em;
+            padding: 43px 100px;
+        }
+
+        .btn-no.size-7 {
+            font-size: 3.8em;
+            padding: 50px 115px;
+        }
+
+        .btn-no.size-8 {
+            font-size: 4.5em;
+            padding: 58px 130px;
+        }
+
+        .btn-no.size-9 {
+            font-size: 5.3em;
+            padding: 67px 150px;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+        }
+
+        .btn-no.size-10 {
+            font-size: 6.5em;
+            padding: 80px 180px;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            box-shadow: 0 0 50px rgba(0,0,0,0.4);
+        }
+
+        .btn-no.exploding {
+            animation: explode 0.5s ease forwards;
+        }
+
+        .no-choice-message {
+            display: none;
+            font-size: 2em;
+            color: #ff1493;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .no-choice-message.show {
+            display: block;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.5);
+                opacity: 0.5;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Celebration Page */
+        .celebration {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+            animation: fadeIn 1s ease;
+        }
+
+        .celebration.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .celebration h1 {
+            font-size: 5em;
+            color: #ff1493;
+            margin-bottom: 30px;
+            animation: bounce 1s ease infinite;
+        }
+
+        .celebration .message {
+            font-size: 3.5em;
+            color: #ff69b4;
+            font-weight: bold;
+            margin: 20px 0;
+            animation: pulse 1.5s ease infinite;
+        }
+
+        .next-btn {
+            margin-top: 50px;
+            padding: 20px 60px;
+            font-size: 1.8em;
+            background: #ff1493;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .next-btn:hover {
+            background: #ff69b4;
+            transform: scale(1.05);
+        }
+
+        /* Final Love Message Page */
+        .love-message {
+            display: none;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            width: 90%;
+            max-width: 900px;
+            max-height: 95vh;
+            overflow-y: auto;
+            padding: 40px 20px;
+            animation: fadeIn 1s ease;
+        }
+
+        .love-message.active {
+            display: flex;
+        }
+
+        .love-letter {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        .letter-text {
+            flex: 1;
+            text-align: left;
+        }
+
+        .letter-text p {
+            font-size: 1.4em;
+            color: #333;
+            line-height: 1.8;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            text-indent: 30px;
+        }
+
+        .letter-text .signature {
+            font-size: 1.6em;
+            color: #ff1493;
+            font-weight: bold;
+            margin-top: 30px;
+            text-align: right;
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            text-indent: 0;
+        }
+
+        .love-message p {
+            font-size: 1.8em;
+            color: #333;
+            line-height: 1.8;
+            margin: 12px 0;
+        }
+
+        .love-message .signature {
+            font-size: 2.2em;
+            color: #ff1493;
+            font-weight: bold;
+            margin-top: 30px;
+        }
+
+        /* Image Gallery Section */
+        .image-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 250px;
+            max-width: 250px;
+        }
+
+        .gallery-image {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-image:hover {
+            transform: scale(1.05);
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .heart {
+            position: fixed;
+            font-size: 30px;
+            animation: float 4s ease-in;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        @keyframes float {
+            0% {
+                bottom: -10%;
+                opacity: 1;
+            }
+            100% {
+                bottom: 110%;
+                opacity: 0;
+            }
+        }
+
+        /* Mobile Responsive */
+        @media screen and (max-width: 768px) {
+            .envelope {
+                width: 90vw;
+                max-width: 400px;
+                height: auto;
+                aspect-ratio: 1.4/1;
+            }
+
+            .flap {
+                border-left: 45vw solid transparent;
+                border-right: 45vw solid transparent;
+                border-top: 35vw solid #e8d4c1;
+                max-border-left: 200px;
+                max-border-right: 200px;
+                max-border-top: 160px;
+            }
+
+            .letter {
+                width: 85vw;
+                max-width: 380px;
+                height: auto;
+                min-height: 500px;
+                padding: 30px 20px;
+                top: 30px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .letter h1 {
+                font-size: 1.8em;
+                margin-bottom: 25px;
+            }
+
+            .buttons {
+                flex-direction: row;
+                gap: 15px;
+                margin-top: 20px;
+            }
+
+            .btn {
+                padding: 15px 30px;
+                font-size: 1.1em;
+                min-width: 100px;
+            }
+
+            /* Mobile No Button Growing Sizes */
+            .btn-no.size-1 {
+                font-size: 1.2em;
+                padding: 16px 32px;
+            }
+
+            .btn-no.size-2 {
+                font-size: 1.3em;
+                padding: 17px 35px;
+            }
+
+            .btn-no.size-3 {
+                font-size: 1.5em;
+                padding: 19px 40px;
+            }
+
+            .btn-no.size-4 {
+                font-size: 1.7em;
+                padding: 22px 45px;
+            }
+
+            .btn-no.size-5 {
+                font-size: 2em;
+                padding: 25px 50px;
+            }
+
+            .btn-no.size-6 {
+                font-size: 2.3em;
+                padding: 28px 55px;
+            }
+
+            .btn-no.size-7 {
+                font-size: 2.7em;
+                padding: 32px 65px;
+            }
+
+            .btn-no.size-8 {
+                font-size: 3.2em;
+                padding: 38px 75px;
+            }
+
+            .btn-no.size-9 {
+                font-size: 4em;
+                padding: 45px 90px;
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                z-index: 1000;
+            }
+
+            .btn-no.size-10 {
+                font-size: 5em;
+                padding: 55px 110px;
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                z-index: 1000;
+            }
+
+            .no-choice-message {
+                font-size: 1.3em;
+                margin-top: 20px;
+                padding: 0 10px;
+            }
+
+            /* Celebration Page Mobile */
+            .celebration h1 {
+                font-size: 2.5em;
+                margin-bottom: 20px;
+            }
+
+            .celebration .message {
+                font-size: 1.8em;
+                margin: 15px 0;
+            }
+
+            .next-btn {
+                margin-top: 30px;
+                padding: 15px 40px;
+                font-size: 1.3em;
+            }
+
+            /* Love Message Mobile */
+            .love-message {
+                width: 95%;
+                padding: 20px 10px;
+            }
+
+            .love-letter {
+                padding: 25px 15px;
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .letter-text p {
+                font-size: 1em;
+                line-height: 1.6;
+                margin: 10px 0;
+                text-indent: 20px;
+            }
+
+            .letter-text .signature {
+                font-size: 1.2em;
+                margin-top: 20px;
+            }
+
+            .love-message p {
+                font-size: 1em;
+                line-height: 1.6;
+                margin: 8px 0;
+            }
+
+            .love-message .signature {
+                font-size: 1.2em;
+                margin-top: 20px;
+            }
+
+            .image-gallery {
+                margin-top: 20px;
+                gap: 15px;
+                flex-direction: row;
+                min-width: 100%;
+                max-width: 100%;
+            }
+
+            .gallery-image {
+                width: 48%;
+                max-width: none;
+            }
+        }
+
+        /* Extra small mobile devices */
+        @media screen and (max-width: 380px) {
+            .letter h1 {
+                font-size: 1.5em;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 1em;
+                min-width: 80px;
+            }
+
+            .celebration h1 {
+                font-size: 2em;
+            }
+
+            .celebration .message {
+                font-size: 1.4em;
+            }
+
+            .love-message p {
+                font-size: 0.9em;
+            }
+
+            .love-message .signature {
+                font-size: 1.1em;
+            }
+
+            .letter-text p {
+                font-size: 0.9em;
+                text-indent: 15px;
+            }
+
+            .letter-text .signature {
+                font-size: 1.1em;
+            }
+
+            .love-letter {
+                padding: 20px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Envelope Section -->
+    <div class="envelope-container" id="envelopeContainer">
+        <div class="flap"></div>
+        <div class="letter">
+            <div class="letter-content">
+                <h1>Will you be my valentine chocopie? 💝</h1>
+                <div class="buttons">
+                    <button class="btn btn-yes" id="yesBtn">Yes! 💕</button>
+                    <button class="btn btn-no" id="noBtn">No</button>
+                </div>
+                <div class="no-choice-message" id="noChoiceMessage">
+                    You have no other option,<br>you are stuck with me! 💕
+                </div>
+            </div>
+        </div>
+        <div class="envelope"></div>
+    </div>
+
+    <!-- Celebration Page -->
+    <div class="celebration" id="celebration">
+        <h1>YES! YES! YES! 🎉💖</h1>
+        <p class="message">I LOVEEEE YOUUUU</p>
+        <p class="message">CHOCOPIEEE! 💕✨</p>
+        <button class="next-btn" id="nextBtn">NEXT</button>
+    </div>
+
+    <!-- Final Love Message Page -->
+    <div class="love-message" id="loveMessage">
+        <div class="love-letter">
+            <div class="letter-text">
+                <p>Youuuu haveee made my life better just by having you by my side....</p>
+                <p>You have made me a better person......</p>
+                <p>You have been nothing but patient and kind to meeeee</p>
+                <p>and I hope we spend next 100 yearssssss of our Valentine's Days together......</p>
+                <p class="signature">I Loveeee youuu Miss Preeetttyyyyyy.....</p>
+                <p class="signature">I Loveeee youuuu 💖</p>
+            </div>
+            
+            <!-- Image Gallery -->
+            <div class="image-gallery">
+                <img src="WhatsApp_Image_2026-02-05_at_22_41_56.jpeg" alt="" class="gallery-image">
+                <img src="WhatsApp_Image_2026-02-05_at_22_41_57.jpeg" alt="" class="gallery-image">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const envelopeContainer = document.getElementById('envelopeContainer');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const celebration = document.getElementById('celebration');
+        const nextBtn = document.getElementById('nextBtn');
+        const loveMessage = document.getElementById('loveMessage');
+        const noChoiceMessage = document.getElementById('noChoiceMessage');
+        
+        let noClickCount = 0;
+        let envelopeOpened = false;
+
+        // Open envelope on click
+        envelopeContainer.addEventListener('click', () => {
+            if (!envelopeOpened) {
+                envelopeContainer.classList.add('opening');
+                envelopeOpened = true;
+            }
+        });
+
+        // Yes button
+        yesBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            envelopeContainer.style.display = 'none';
+            celebration.classList.add('active');
+            createHearts();
+        });
+
+        // Next button
+        nextBtn.addEventListener('click', () => {
+            celebration.classList.remove('active');
+            loveMessage.classList.add('active');
+        });
+
+        // No button with growing effect
+        noBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            noClickCount++;
+
+            // Remove previous size class
+            noBtn.className = 'btn btn-no';
+
+            if (noClickCount < 10) {
+                // Grow incrementally - use appropriate size based on click count
+                const sizeIndex = Math.min(noClickCount, 10);
+                noBtn.classList.add(`size-${sizeIndex}`);
+            } else if (noClickCount === 10) {
+                // On 10th click, make it huge then explode
+                noBtn.classList.add('size-10');
+                setTimeout(() => {
+                    noBtn.classList.add('exploding');
+                    setTimeout(() => {
+                        noBtn.style.display = 'none';
+                        noChoiceMessage.classList.add('show');
+                    }, 500);
+                }, 300);
+            }
+        });
+
+        // Create floating hearts
+        function createHearts() {
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '💖';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                document.body.appendChild(heart);
+
+                setTimeout(() => {
+                    heart.remove();
+                }, 4000);
+            }, 300);
+        }
+    </script>
+</body>
+</html>
